@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bijoux Garoua — Catalogue & Réservation Retrait Boutique</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <button type="button" id="brand-home-btn" class="brand-btn">
+        <span class="brand-title">Boutique Bijoux Garoua</span>
+        <span class="brand-sub">Grand Marché de Garoua · Paiement au retrait</span>
+      </button>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <a href="/vendeur" class="btn btn-sm">Espace vendeur</a>
+        <button type="button" id="open-cart-btn" class="btn btn-primary btn-sm">
+          <span>Sélection</span>
+          <span id="cart-count-badge" class="badge" style="color:var(--text);">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-block: 1rem 2.5rem;">
+    <!-- Screen 1: Catalogue -->
+    <section id="view-catalog" aria-label="Catalogue des bijoux">
+      <div class="banner">
+        <strong>Retrait au Grand Marché de Garoua :</strong> réservez gratuitement en ligne sans payer d’avance, vérifiez vos bijoux sur place et payez au retrait. Les articles non retirés sont remis en stock automatiquement après <strong>48 h</strong>.
+      </div>
+
+      <search class="filters-panel">
+        <div class="form-field" style="margin-block-end:0;">
+          <label for="search-input">Rechercher un bijou</label>
+          <input id="search-input" type="search" class="form-control" placeholder="Nom ou type (ex. bague, collier, parure)..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        </div>
+
+        <div>
+          <span style="display:block; font-size:0.8125rem; font-weight:600; color:var(--muted); margin-bottom:0.35rem;">Type de bijou</span>
+          <div id="type-filter-group" class="filter-pills" role="group" aria-label="Filtrer par type de bijou"></div>
+        </div>
+
+        <div class="filter-selects">
+          <div class="form-field" style="margin-block-end:0;">
+            <label for="budget-select">Budget / Prix</label>
+            <select id="budget-select" class="form-control">
+              <option value="all">Tous (500 – 500 000 FCFA)</option>
+              <option value="t1">500 – 10 000 FCFA</option>
+              <option value="t2">10 001 – 50 000 FCFA</option>
+              <option value="t3">50 001 – 150 000 FCFA</option>
+              <option value="t4">150 001 – 500 000 FCFA</option>
+            </select>
+          </div>
+          <div class="form-field" style="margin-block-end:0;">
+            <label for="occasion-select">Occasion / Public</label>
+            <select id="occasion-select" class="form-control">
+              <option value="all">Toutes les occasions</option>
+              <option value="Femme">Femme</option>
+              <option value="Homme">Homme</option>
+              <option value="Cadeau">Cadeau</option>
+              <option value="Mariage / Cérémonie">Mariage / Cérémonie</option>
+              <option value="Tous publics">Tous publics</option>
+            </select>
+          </div>
+        </div>
+      </search>
+
+      <div class="row-between" style="margin-block-end:0.75rem; font-size:0.875rem; color:var(--muted);">
+        <span id="catalog-count">Chargement...</span>
+        <button type="button" id="reset-filters-btn" class="btn btn-sm hidden">Réinitialiser les filtres</button>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </section>
+
+    <!-- Screen 2: Fiche bijou -->
+    <section id="view-detail" class="hidden" aria-label="Fiche bijou">
+      <button type="button" id="detail-back-btn" class="btn btn-sm" style="margin-bottom:1rem;">← Retour au catalogue</button>
+      <div id="detail-container" class="detail-layout"></div>
+    </section>
+
+    <!-- Screen 3: Sélection & Réservation 48 h -->
+    <section id="view-cart" class="narrow-view hidden" aria-label="Votre sélection et réservation">
+      <div class="row-between" style="margin-bottom:1rem;">
+        <h1 style="margin:0; font-size:1.25rem;">Votre sélection (Retrait boutique)</h1>
+        <button type="button" id="cart-back-btn" class="btn btn-sm">Continuer mes achats</button>
+      </div>
+
+      <div id="cart-error-banner" class="alert-error hidden" role="alert"></div>
+      <div id="cart-empty" class="card hidden" style="padding:1.5rem; text-align:center;">
+        <p style="margin-top:0; font-weight:600;">Votre sélection est vide.</p>
+        <p style="color:var(--muted); font-size:0.875rem;">Parcourez le catalogue pour réserver vos bijoux sans payer à l’avance.</p>
+        <button type="button" id="empty-catalog-btn" class="btn btn-primary">Voir le catalogue</button>
+      </div>
+
+      <div id="cart-items" class="stack" style="margin-bottom:1rem;"></div>
+
+      <form id="reservation-form" class="card hidden" style="padding:1.25rem;" novalidate>
+        <div class="row-between" style="padding-bottom:0.75rem; margin-bottom:0.75rem; border-bottom:1px solid var(--border);">
+          <span style="font-weight:600;">Total à payer au retrait :</span>
+          <strong id="cart-total" style="font-size:1.125rem; font-variant-numeric:tabular-nums;">0 FCFA</strong>
+        </div>
+        <p class="hint" style="margin-top:0; margin-bottom:1rem;">
+          Retrait et paiement au <strong>Grand Marché de Garoua</strong>. Vos bijoux restent réservés pendant <strong>48 h</strong> puis sont remis en stock automatiquement.
+        </p>
+
+        <div class="form-field">
+          <label for="customer-name">Nom complet <span aria-hidden="true">*</span></label>
+          <input id="customer-name" name="customerName" type="text" required maxlength="100" autocomplete="name" class="form-control" placeholder="Votre nom" data-error="customer-name-error" aria-invalid="false" />
+          <div id="customer-name-error" class="error-msg">Erreur : Saisissez votre nom complet pour identifier la réservation en boutique.</div>
+        </div>
+
+        <div class="form-field">
+          <label for="customer-phone">Numéro WhatsApp / Téléphone <span aria-hidden="true">*</span></label>
+          <span id="phone-hint" class="hint">Format : 8 à 15 chiffres (ex. 699 00 11 22)</span>
+          <input id="customer-phone" name="customerPhone" type="tel" inputmode="numeric" pattern="[0-9\s\-()+]{8,15}" required autocomplete="tel" aria-describedby="phone-hint" class="form-control" placeholder="699 00 11 22" data-error="customer-phone-error" aria-invalid="false" />
+          <div id="customer-phone-error" class="error-msg">Erreur : Entrez un numéro de téléphone valide (8 à 15 chiffres).</div>
+        </div>
+
+        <button type="submit" id="submit-reservation-btn" class="btn btn-primary" style="width:100%;">
+          Confirmer la réservation (48 h)
+        </button>
+      </form>
+    </section>
+
+    <!-- Screen 4: Confirmation -->
+    <section id="view-confirm" class="narrow-view hidden" aria-label="Confirmation de réservation">
+      <div id="confirm-card" class="card" style="padding:1.25rem;"></div>
+    </section>
+  </main>
+
+  <div id="live-announcer" aria-live="polite" class="visually-hidden"></div>
+  <script type="module" src="/client.js"></script>
+</body>
+</html>

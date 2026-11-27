@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Vendeur — Bijoux Garoua</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-btn" style="cursor:default;">
+        <span class="brand-title">Espace Vendeur — Bijoux Garoua</span>
+        <span class="brand-sub">Grand Marché de Garoua · Téléphone & ordinateur</span>
+      </div>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <a href="/" class="btn btn-sm">Voir la boutique client</a>
+        <button type="button" id="logout-btn" class="btn btn-sm hidden">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-block: 1.25rem 3rem;">
+    <!-- Screen 1: Login -->
+    <section id="seller-login-section" class="narrow-view hidden" aria-label="Connexion vendeur">
+      <form id="seller-login-form" class="card stack" style="padding:1.5rem;" novalidate>
+        <div>
+          <h1 style="margin:0; font-size:1.25rem;">Connexion Vendeur</h1>
+          <p class="hint" style="margin:0.25rem 0 0;">Accès réservé au gérant pour gérer le catalogue et les réservations (48 h).</p>
+        </div>
+
+        <div id="login-error-banner" class="alert-error hidden" role="alert"></div>
+
+        <div class="form-field">
+          <label for="login-username">Identifiant <span aria-hidden="true">*</span></label>
+          <input id="login-username" name="username" type="text" required autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" class="form-control" data-error="login-username-error" aria-invalid="false" />
+          <div id="login-username-error" class="error-msg">Erreur : Saisissez votre identifiant vendeur.</div>
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Mot de passe <span aria-hidden="true">*</span></label>
+          <div class="password-row">
+            <input id="login-password" name="password" type="password" required autocomplete="current-password" class="form-control" data-error="login-password-error" aria-invalid="false" />
+            <button type="button" id="toggle-password-btn" class="btn btn-sm" aria-pressed="false" aria-label="Afficher le mot de passe" aria-describedby="toggle-pw-note">Afficher</button>
+          </div>
+          <div id="login-password-error" class="error-msg">Erreur : Saisissez votre mot de passe.</div>
+          <span id="toggle-pw-note" class="visually-hidden">Attention : ceci affichera votre mot de passe à l’écran.</span>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;">
+          Se connecter
+        </button>
+      </form>
+    </section>
+
+    <!-- Authenticated Dashboard -->
+    <section id="seller-dashboard-section" class="hidden" aria-label="Tableau de bord vendeur">
+      <div id="seller-tablist" role="tablist" aria-label="Gestion vendeur">
+        <button type="button" role="tab" id="tab-reservations" aria-selected="true" tabindex="0">
+          Suivi des réservations (48 h)
+        </button>
+        <button type="button" role="tab" id="tab-catalog" aria-selected="false" tabindex="-1">
+          Gestion du catalogue
+        </button>
+      </div>
+
+      <!-- Tab Panel 1: Reservations -->
+      <div id="panel-reservations" role="tabpanel" aria-labelledby="tab-reservations" tabindex="0">
+        <div class="stack">
+          <div class="row-between">
+            <div>
+              <h1 style="margin:0; font-size:1.25rem;">Réservations clients</h1>
+              <p class="hint" style="margin:0.15rem 0 0;">Les réservations non retirées sous 48 h sont remises en stock automatiquement.</p>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;" role="group" aria-label="Filtrer par statut">
+              <button type="button" class="pill-btn res-filter" data-status="all" aria-pressed="true">Toutes</button>
+              <button type="button" class="pill-btn res-filter" data-status="pending" aria-pressed="false">En attente (48 h)</button>
+              <button type="button" class="pill-btn res-filter" data-status="completed" aria-pressed="false">Retirées & payées</button>
+              <button type="button" class="pill-btn res-filter" data-status="expired" aria-pressed="false">Expirées / Annulées</button>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="res-table-caption" class="table-wrapper">
+            <table class="res-table">
+              <caption id="res-table-caption" class="visually-hidden">Réservations pour retrait au Grand Marché de Garoua</caption>
+              <thead>
+                <tr>
+                  <th>Réf.</th>
+                  <th>Client</th>
+                  <th>Articles</th>
+                  <th>Total retrait</th>
+                  <th>Échéance 48 h</th>
+                  <th>Statut</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="reservations-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Panel 2: Catalog Management -->
+      <div id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden="until-found">
+        <div class="stack">
+          <div class="row-between">
+            <div>
+              <h1 style="margin:0; font-size:1.25rem;">Catalogue boutique</h1>
+              <p class="hint" style="margin:0.15rem 0 0;">Ajoutez un bijou ou mettez à jour les prix et le nombre d’exemplaires en stock.</p>
+            </div>
+            <button type="button" id="add-product-btn" class="btn btn-primary">+ Ajouter un bijou</button>
+          </div>
+
+          <div id="seller-catalog-grid" class="seller-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Reservation Detail -->
+  <dialog id="res-detail-dialog" closedby="any" aria-labelledby="res-dialog-title">
+    <div class="dialog-inner">
+      <div class="row-between" style="border-bottom:1px solid var(--border); padding-bottom:0.75rem;">
+        <div>
+          <h1 id="res-dialog-title" style="margin:0; font-size:1.125rem;">Détail réservation</h1>
+          <p id="res-dialog-sub" class="hint" style="margin:0.15rem 0 0;"></p>
+        </div>
+        <button type="button" id="res-dialog-close" class="btn btn-sm" aria-label="Fermer la fenêtre">Fermer</button>
+      </div>
+      <div id="res-dialog-body" class="stack"></div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Add / Edit Product -->
+  <dialog id="product-dialog" closedby="any" aria-labelledby="prod-dialog-title">
+    <div class="dialog-inner">
+      <div class="row-between" style="border-bottom:1px solid var(--border); padding-bottom:0.75rem;">
+        <h1 id="prod-dialog-title" style="margin:0; font-size:1.125rem;">Ajouter un bijou</h1>
+        <button type="button" id="prod-dialog-close" class="btn btn-sm" aria-label="Fermer le formulaire">Fermer</button>
+      </div>
+
+      <form id="product-form" novalidate>
+        <input type="hidden" id="prod-id" />
+        <input type="hidden" id="prod-image-url" />
+        <div id="prod-form-error" class="alert-error hidden" role="alert"></div>
+
+        <div class="form-field">
+          <label for="prod-name">Nom du bijou <span aria-hidden="true">*</span></label>
+          <input id="prod-name" type="text" required maxlength="120" class="form-control" placeholder="Ex. Collier médaillon doré" data-error="prod-name-err" aria-invalid="false" />
+          <div id="prod-name-err" class="error-msg">Erreur : Le nom du bijou est obligatoire.</div>
+        </div>
+
+        <div class="filter-selects" style="margin-bottom:1rem;">
+          <div class="form-field" style="margin-block-end:0;">
+            <label for="prod-type">Type de bijou <span aria-hidden="true">*</span></label>
+            <select id="prod-type" required class="form-control">
+              <option value="Colliers">Colliers</option>
+              <option value="Bagues">Bagues</option>
+              <option value="Bracelets">Bracelets</option>
+              <option value="Boucles d’oreilles">Boucles d’oreilles</option>
+              <option value="Parures">Parures</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div class="form-field" style="margin-block-end:0;">
+            <label for="prod-occasion">Occasion / Public <span aria-hidden="true">*</span></label>
+            <select id="prod-occasion" required class="form-control">
+              <option value="Femme">Femme</option>
+              <option value="Homme">Homme</option>
+              <option value="Cadeau">Cadeau</option>
+              <option value="Mariage / Cérémonie">Mariage / Cérémonie</option>
+              <option value="Tous publics">Tous publics</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-selects" style="margin-bottom:1rem;">
+          <div class="form-field" style="margin-block-end:0;">
+            <label for="prod-price">Prix (FCFA) <span aria-hidden="true">*</span></label>
+            <input id="prod-price" type="number" min="100" step="1" required class="form-control" placeholder="15000" data-error="prod-price-err" aria-invalid="false" />
+            <div id="prod-price-err" class="error-msg">Erreur : Saisissez un prix entier valide (min. 100 FCFA).</div>
+          </div>
+          <div class="form-field" style="margin-block-end:0;">
+            <label for="prod-stock">Stock (exemplaires) <span aria-hidden="true">*</span></label>
+            <input id="prod-stock" type="number" min="0" step="1" required class="form-control" placeholder="5" data-error="prod-stock-err" aria-invalid="false" />
+            <div id="prod-stock-err" class="error-msg">Erreur : Quantité en stock requise (0 ou plus).</div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="prod-photo">Photo du bijou (téléphone ou ordinateur)</label>
+          <span class="hint">PNG, JPEG ou WEBP (max 2 Mo). Facultatif.</span>
+          <input id="prod-photo" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" />
+          <span id="prod-photo-status" class="hint"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="prod-desc">Description</label>
+          <textarea id="prod-desc" rows="3" class="form-control" placeholder="Précisions utiles avant retrait au Grand Marché de Garoua..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" id="prod-dialog-cancel" class="btn">Annuler</button>
+          <button type="submit" id="prod-submit-btn" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="live-announcer" aria-live="polite" class="visually-hidden"></div>
+  <script type="module" src="/seller.js"></script>
+</body>
+</html>
